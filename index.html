@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Мой протокол восстановления</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --purple:#8b7cf6;
+    --purple-dark:#6f5ce0;
+    --pink:#ff8fab;
+    --teal:#49c6c1;
+    --yellow:#ffc857;
+    --ink:#3d3358;
+    --muted:#9c93b8;
+    --card:#ffffff;
+    --bg-soft:#f6f4ff;
+    --radius-lg:26px;
+    --radius-md:18px;
+    --shadow: 0 14px 30px rgba(111,92,224,0.16);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Quicksand',sans-serif;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 12% 12%, rgba(255,143,184,0.65), transparent 40%),
+      radial-gradient(circle at 88% 8%, rgba(139,124,246,0.65), transparent 42%),
+      radial-gradient(circle at 15% 92%, rgba(73,198,193,0.5), transparent 42%),
+      radial-gradient(circle at 92% 88%, rgba(255,200,87,0.5), transparent 42%),
+      radial-gradient(circle at 50% 50%, rgba(255,255,255,0.25), transparent 60%),
+      linear-gradient(135deg,#cdb3f5,#f3c2dd 45%,#b9d8f5 100%);
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:24px 12px;
+    position:relative;
+    overflow-x:hidden;
+  }
+  .bg-decor{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  .bg-decor .deco{position:absolute;line-height:1;animation:floaty 7s ease-in-out infinite;}
+  .bg-decor .c1{font-size:32px;opacity:.75;top:6%;left:8%;animation-delay:0s;}
+  .bg-decor .c2{font-size:48px;opacity:.55;top:13%;right:9%;animation-delay:1s;}
+  .bg-decor .c3{font-size:64px;opacity:.4;bottom:10%;left:3%;animation-delay:2s;}
+  .bg-decor .c4{font-size:26px;opacity:.8;bottom:20%;right:8%;animation-delay:1.5s;}
+  .bg-decor .c5{font-size:20px;opacity:.85;top:42%;left:3%;animation-delay:.5s;}
+  .bg-decor .c6{font-size:24px;opacity:.85;top:63%;right:4%;animation-delay:2.5s;}
+  .bg-decor .c7{font-size:46px;opacity:.5;top:80%;left:15%;animation-delay:3s;}
+  .bg-decor .c8{font-size:22px;opacity:.7;top:4%;left:45%;animation-delay:1.8s;}
+  .bg-decor .c9{font-size:80px;opacity:.3;top:28%;left:22%;animation-delay:.8s;}
+  .bg-decor .c10{font-size:90px;opacity:.28;top:52%;right:18%;animation-delay:2.2s;}
+  .bg-decor .c11{font-size:70px;opacity:.3;bottom:26%;left:32%;animation-delay:1.2s;}
+  .bg-decor .c12{font-size:76px;opacity:.28;bottom:6%;right:28%;animation-delay:2.8s;}
+  .bg-decor .c13{font-size:60px;opacity:.32;top:86%;left:46%;animation-delay:.3s;}
+  .bg-decor .c14{font-size:64px;opacity:.3;top:20%;right:38%;animation-delay:3.4s;}
+  @keyframes floaty{0%,100%{transform:translateY(0);}50%{transform:translateY(-16px);}}
+  h1,h2,h3,.brand,.big-num,.day-label{font-family:'Baloo 2',cursive;}
+  .phone{
+    width:100%;
+    max-width:420px;
+    background:var(--bg-soft);
+    border-radius:36px;
+    box-shadow:var(--shadow);
+    border:6px solid rgba(255,255,255,0.7);
+    overflow:hidden;
+    position:relative;
+    z-index:1;
+    min-height:780px;
+    display:flex;
+    flex-direction:column;
+  }
+  .topbar{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:18px 18px 10px;
+  }
+  .topbar .greet{flex:1;}
+  .topbar .greet h1{font-size:19px;color:var(--ink);margin:0 0 2px;}
+  .topbar .greet p{font-size:12px;color:var(--muted);margin:0;}
+  .screen{
+    flex:1;
+    overflow-y:auto;
+    padding:6px 16px 100px;
+  }
+  .hidden{display:none;}
+  .card{
+    position:relative;
+    background:var(--card);
+    border-radius:var(--radius-lg);
+    padding:18px;
+    margin-bottom:14px;
+    box-shadow:0 8px 20px rgba(111,92,224,0.10);
+    border-left:4px solid transparent;
+  }
+  .card h3{font-size:14px;color:var(--ink);margin:0 0 12px;display:flex;align-items:center;gap:8px;}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0;}
+  .card-purple{background:linear-gradient(135deg,#f1eefc,#ffffff 65%);border-left-color:var(--purple);}
+  .card-pink{background:linear-gradient(135deg,#fff0f4,#ffffff 65%);border-left-color:var(--pink);}
+  .card-teal{background:linear-gradient(135deg,#eafbfa,#ffffff 65%);border-left-color:var(--teal);}
+  .card-yellow{background:linear-gradient(135deg,#fff8e6,#ffffff 65%);border-left-color:var(--yellow);}
+  .card-sparkle{position:absolute;top:12px;right:16px;font-size:14px;opacity:.45;pointer-events:none;}
+  .card-cloud{position:absolute;bottom:10px;left:16px;font-size:16px;opacity:.35;pointer-events:none;}
+  .ring-wrap{display:flex;flex-direction:column;align-items:center;padding:8px 0 4px;}
+  .ring{width:170px;height:170px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .3s;}
+  .ring-inner{width:132px;height:132px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(111,92,224,0.06);}
+  .ring-inner .pct{font-size:34px;font-weight:700;color:var(--purple-dark);line-height:1;}
+  .ring-inner .lbl{font-size:11px;color:var(--muted);margin-top:4px;text-align:center;}
+  .ring-caption{font-size:12px;color:var(--muted);margin-top:10px;text-align:center;}
+  .stat-row{display:flex;gap:12px;}
+  .stat-card{flex:1;background:var(--card);border-radius:var(--radius-md);padding:14px;box-shadow:0 8px 20px rgba(111,92,224,0.10);text-align:center;border-left:4px solid transparent;}
+  .stat-card.card-purple{background:linear-gradient(135deg,#f1eefc,#ffffff 65%);border-left-color:var(--purple);}
+  .stat-card.card-pink{background:linear-gradient(135deg,#fff0f4,#ffffff 65%);border-left-color:var(--pink);}
+  .stat-card.card-teal{background:linear-gradient(135deg,#eafbfa,#ffffff 65%);border-left-color:var(--teal);}
+  .stat-card.card-yellow{background:linear-gradient(135deg,#fff8e6,#ffffff 65%);border-left-color:var(--yellow);}
+  .stat-card .val{font-family:'Baloo 2';font-size:22px;color:var(--purple-dark);}
+  .stat-card .cap{font-size:11px;color:var(--muted);margin-top:2px;}
+  .quote-card{position:relative;background:linear-gradient(135deg,#efe8ff,#ffeef4);border-radius:var(--radius-lg);padding:18px;text-align:center;overflow:hidden;}
+  .quote-card .icon{font-size:22px;margin-bottom:6px;}
+  .quote-card p{font-family:'Baloo 2';font-size:15px;color:var(--ink);margin:0;line-height:1.4;}
+  .progress-bar{height:10px;border-radius:6px;background:#ece8fb;overflow:hidden;}
+  .progress-bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));border-radius:6px;}
+  .day-nav{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:18px;padding:8px 10px;margin-bottom:14px;box-shadow:0 6px 16px rgba(111,92,224,.10);}
+  .day-nav button{border:none;background:#f1eefc;color:var(--purple-dark);width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;}
+  .day-nav .day-info{text-align:center;}
+  .day-nav .day-label{font-size:14px;font-weight:700;color:var(--ink);}
+  .day-nav .week-label{font-size:11px;color:var(--muted);}
+  .today-progress{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+  .today-progress .progress-bar{flex:1;}
+  .today-progress .pct-txt{font-family:'Baloo 2';font-size:14px;color:var(--purple-dark);width:42px;text-align:right;}
+  .msg-box{border-radius:16px;padding:12px 14px;font-size:12.5px;line-height:1.4;margin-top:8px;}
+  .msg-box.praise{background:#eafaf3;color:#1e8a5f;}
+  .msg-box.motivate{background:#fff3e6;color:#a8641a;}
+  .check-row{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px dashed #ece8fb;}
+  .check-row:last-child{border-bottom:none;}
+  .check-row input{display:none;}
+  .star{font-size:20px;color:#dcd6f2;cursor:pointer;flex-shrink:0;transition:transform .15s;}
+  .star.active{transform:scale(1.15);}
+  .star.active.cat-supp{color:var(--purple);}
+  .star.active.cat-meal{color:var(--pink);}
+  .star.active.cat-sleep{color:var(--teal);}
+  .star.active.cat-coffee{color:var(--yellow);}
+  .check-row .txt{flex:1;}
+  .check-row .txt .time{display:block;font-size:10.5px;color:var(--muted);}
+  .check-row .txt .label{font-size:13px;color:var(--ink);}
+  .meal-row{padding:8px 2px;border-bottom:1px dashed #ece8fb;}
+  .meal-row:last-child{border-bottom:none;}
+  .meal-row .meal-top{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+  .meal-row .meal-top .star{cursor:pointer;}
+  .meal-row .meal-top .m-label{font-size:13px;font-weight:600;color:var(--ink);flex:1;}
+  .meal-row input[type=text]{
+    width:100%;border:1px solid #ece8fb;border-radius:12px;padding:8px 10px;font-family:'Quicksand';font-size:12.5px;color:var(--ink);background:#faf9ff;
+  }
+  .sleep-row{display:flex;gap:10px;align-items:center;margin-bottom:10px;}
+  .sleep-row input[type=number]{
+    width:70px;border:1px solid #ece8fb;border-radius:12px;padding:8px 10px;font-family:'Quicksand';font-size:13px;color:var(--ink);background:#faf9ff;
+  }
+  .toggle-btn{border:1px solid #ece8fb;background:#faf9ff;color:var(--muted);border-radius:14px;padding:8px 12px;font-size:12px;font-family:'Quicksand';font-weight:600;cursor:pointer;}
+  .toggle-btn.on{background:var(--teal);border-color:var(--teal);color:#fff;}
+  .coffee-tally{font-size:12px;color:var(--muted);margin-top:6px;}
+  .bank-total{text-align:center;padding:18px 0 6px;}
+  .bank-total .num{font-size:44px;color:var(--purple-dark);}
+  .bank-total .num .star-ic{font-size:34px;}
+  .bank-total .sub{font-size:12px;color:var(--muted);margin-top:2px;}
+  textarea{
+    width:100%;min-height:80px;border:1px solid #ece8fb;border-radius:14px;padding:10px 12px;font-family:'Quicksand';font-size:13px;color:var(--ink);background:#faf9ff;resize:vertical;
+  }
+  .mood-row{display:flex;gap:8px;margin-top:10px;}
+  .mood-btn{flex:1;border:1px solid #ece8fb;background:#faf9ff;border-radius:14px;padding:10px 4px;text-align:center;cursor:pointer;}
+  .mood-btn .em{font-size:20px;display:block;}
+  .mood-btn .lb{font-size:10px;color:var(--muted);margin-top:2px;display:block;}
+  .mood-btn.on{background:linear-gradient(135deg,var(--purple),var(--pink));border-color:transparent;}
+  .mood-btn.on .lb{color:#fff;}
+  .history-item{padding:10px 2px;border-bottom:1px dashed #ece8fb;font-size:12px;}
+  .history-item:last-child{border-bottom:none;}
+  .history-item .hd{display:flex;justify-content:space-between;color:var(--muted);margin-bottom:2px;}
+  .history-item .body{color:var(--ink);}
+  .tabbar{
+    position:absolute;left:0;right:0;bottom:0;
+    background:rgba(255,255,255,0.92);
+    backdrop-filter:blur(6px);
+    display:flex;
+    justify-content:space-around;
+    padding:10px 8px 14px;
+    border-top:1px solid rgba(111,92,224,0.08);
+  }
+  .tabbar button{
+    border:none;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;
+    font-family:'Quicksand';font-size:10.5px;color:var(--muted);padding:6px 10px;border-radius:16px;cursor:pointer;
+  }
+  .tabbar button .ic{font-size:19px;}
+  .tabbar button.active{background:#f1eefc;color:var(--purple-dark);font-weight:700;}
+</style>
+</head>
+<body>
+<div class="bg-decor">
+  <span class="deco c1">⭐</span>
+  <span class="deco c2">☁️</span>
+  <span class="deco c3">☁️</span>
+  <span class="deco c4">⭐</span>
+  <span class="deco c5">✨</span>
+  <span class="deco c6">⭐</span>
+  <span class="deco c7">☁️</span>
+  <span class="deco c8">✨</span>
+  <span class="deco c9">⭐</span>
+  <span class="deco c10">⭐</span>
+  <span class="deco c11">⭐</span>
+  <span class="deco c12">⭐</span>
+  <span class="deco c13">⭐</span>
+  <span class="deco c14">⭐</span>
+</div>
+<div class="phone">
+  <div class="topbar">
+    <div class="greet">
+      <h1 id="greet-title">Привет!</h1>
+      <p id="greet-date"></p>
+    </div>
+  </div>
+
+  <!-- ДОМ -->
+  <main class="screen" id="screen-home">
+    <div class="card card-purple">
+      <span class="card-sparkle">✨</span>
+      <span class="card-cloud">☁️</span>
+      <div class="ring-wrap">
+        <div class="ring" id="home-ring">
+          <div class="ring-inner">
+            <div class="pct" id="home-pct">0%</div>
+            <div class="lbl">восстановление<br>ЖКТ</div>
+          </div>
+        </div>
+        <div class="ring-caption">за весь период (30 дней)</div>
+      </div>
+    </div>
+    <div class="stat-row" style="margin-bottom:14px;">
+      <div class="stat-card card-pink">
+        <div class="val" id="home-today-pct">0%</div>
+        <div class="cap">сегодня выполнено</div>
+      </div>
+      <div class="stat-card card-teal">
+        <div class="val" id="home-sleep-avg">0 ч</div>
+        <div class="cap">средний сон</div>
+      </div>
+    </div>
+    <div class="quote-card">
+      <div class="icon">✨</div>
+      <p id="home-quote">—</p>
+      <span class="card-cloud">☁️</span>
+    </div>
+  </main>
+
+  <!-- ПРОТОКОЛ -->
+  <main class="screen hidden" id="screen-protocol">
+    <div class="day-nav">
+      <button onclick="changeProtocolDay(-1)">‹</button>
+      <div class="day-info">
+        <div class="day-label" id="proto-day-label">—</div>
+        <div class="week-label" id="proto-week-label">—</div>
+      </div>
+      <button onclick="changeProtocolDay(1)">›</button>
+    </div>
+    <div class="card card-purple">
+      <span class="card-sparkle">✨</span>
+      <div class="today-progress">
+        <div class="progress-bar"><i id="proto-bar" style="width:0%"></i></div>
+        <div class="pct-txt" id="proto-pct">0%</div>
+      </div>
+      <div id="proto-msg"></div>
+    </div>
+    <div class="card card-purple">
+      <span class="card-sparkle">⭐</span>
+      <h3>💊 БАДы</h3>
+      <div id="proto-supplements"></div>
+    </div>
+    <div class="card card-pink">
+      <span class="card-sparkle">⭐</span>
+      <h3>🍽️ Питание</h3>
+      <div id="proto-meals"></div>
+    </div>
+    <div class="card card-teal">
+      <span class="card-sparkle">☁️</span>
+      <h3>🌙 Сон</h3>
+      <div id="proto-sleep"></div>
+    </div>
+    <div class="card card-yellow">
+      <span class="card-sparkle">⭐</span>
+      <h3>☕ Искл.</h3>
+      <div id="proto-coffee"></div>
+    </div>
+  </main>
+
+  <!-- КОПИЛКА -->
+  <main class="screen hidden" id="screen-bank">
+    <div class="card bank-total">
+      <span class="card-sparkle">✨</span>
+      <span class="card-cloud">☁️</span>
+      <div class="num"><span class="star-ic">⭐</span> <span id="bank-total-num">0</span></div>
+      <div class="sub">звёздочек накоплено</div>
+    </div>
+    <div class="stat-row" style="margin-bottom:14px;">
+      <div class="stat-card card-purple">
+        <div class="val" id="bank-protocol">0</div>
+        <div class="cap">за протокол</div>
+      </div>
+      <div class="stat-card card-pink">
+        <div class="val" id="bank-daybonus">0</div>
+        <div class="cap">бонусы за день</div>
+      </div>
+    </div>
+    <div class="card card-yellow" style="text-align:center;">
+      <span class="card-sparkle">⭐</span>
+      <h3 style="justify-content:center;">☕ Кофе-награды</h3>
+      <div class="val" style="font-family:'Baloo 2';font-size:24px;color:var(--purple-dark);" id="bank-coffee">0</div>
+      <div class="coffee-tally" id="bank-coffee-tally">0/7 галочек до следующей награды</div>
+    </div>
+  </main>
+
+  <!-- ДНЕВНИК -->
+  <main class="screen hidden" id="screen-diary">
+    <div class="day-nav">
+      <button onclick="changeDiaryDay(-1)">‹</button>
+      <div class="day-info">
+        <div class="day-label" id="diary-day-label">—</div>
+        <div class="week-label" id="diary-week-label">—</div>
+      </div>
+      <button onclick="changeDiaryDay(1)">›</button>
+    </div>
+    <div class="card card-pink">
+      <span class="card-sparkle">✨</span>
+      <h3>📔 Чем я сегодня довольна?</h3>
+      <textarea id="diary-text" placeholder="Напиши пару строк..."></textarea>
+      <div class="mood-row" id="diary-moods"></div>
+    </div>
+    <div class="card card-purple" style="text-align:center;">
+      <span class="card-sparkle">⭐</span>
+      <h3 style="justify-content:center;">Преобладающее состояние</h3>
+      <div id="diary-mode" style="font-family:'Baloo 2';font-size:16px;color:var(--purple-dark);">—</div>
+    </div>
+    <div class="card card-teal">
+      <span class="card-cloud">☁️</span>
+      <h3>🗂️ История</h3>
+      <div id="diary-history"></div>
+    </div>
+  </main>
+
+  <nav class="tabbar">
+    <button data-tab="home" onclick="showTab('home')"><span class="ic">🏠</span>Дом</button>
+    <button data-tab="protocol" onclick="showTab('protocol')"><span class="ic">✅</span>Протокол</button>
+    <button data-tab="bank" onclick="showTab('bank')"><span class="ic">💰</span>Копилка</button>
+    <button data-tab="diary" onclick="showTab('diary')"><span class="ic">📔</span>Дневник</button>
+  </nav>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = 'gutProtocolDashboard_v1';
+  var PERIOD_DAYS = 30;
+  var START_DATE = new Date(2026,6,6); // 6 июля 2026
+
+  var SUPPLEMENTS = [
+    {id:'water_acv', week:1, time:'Натощак', label:'Стакан тёплой воды с яблочным уксусом'},
+    {id:'walnut',    week:1, time:'Завтрак', label:'Чёрный орех, 5 мг'},
+    {id:'magnesium', week:1, time:'Ужин',    label:'Магний'},
+    {id:'vitcd',     week:2, time:'Завтрак', label:'Витамин C и D'},
+    {id:'curcumin',  week:2, time:'После обеда', label:'Куркумин'},
+    {id:'omega3',    week:2, time:'Ужин',    label:'Омега-3'},
+    {id:'vitb',      week:3, time:'Обед',    label:'Витамин B'},
+    {id:'iron',      week:3, time:'Обед',    label:'Железо (Fe)'},
+    {id:'glutamine', week:3, time:'После обеда / между едой', label:'L-глутамин (5–10 г)'}
+  ];
+
+  var MOODS = [
+    {id:'kissel',     em:'🥴', lb:'Кисель'},
+    {id:'normal',     em:'😐', lb:'Нормальное'},
+    {id:'good',       em:'🙂', lb:'Хорошее'},
+    {id:'energetic',  em:'⚡', lb:'Бодрое'}
+  ];
+
+  var QUOTES = [
+    'Тихими шагами уверенно к мечте',
+    'Кто-то берёт с тебя пример',
+    'Чтобы достичь цели, не откладывай её',
+    'Маленькие привычки — большие перемены',
+    'Ты уже на пути, просто продолжай',
+    'Забота о себе — это тоже дисциплина',
+    'Сегодняшний день считается',
+    'Энергия возвращается тем, кто её бережёт',
+    'Один шаг — уже прогресс',
+    'Твоё тело слышит каждое доброе решение',
+    'Постоянство важнее совершенства',
+    'Ты делаешь это для будущей себя',
+    'Отдых — часть плана, а не отступление',
+    'Каждая галочка — вклад в здоровье',
+    'Сравнивай день с собой вчера, а не с идеалом',
+    'Пусть привычки работают, пока ты мечтаешь',
+    'Сила в повторении, а не в спешке',
+    'Ты заслуживаешь чувствовать себя хорошо',
+    'Всё по плану — и это уже победа',
+    'Здоровье — фундамент для всех твоих идей',
+    'Сегодня чуть лучше, чем вчера — этого достаточно',
+    'Дыши, действуй, продолжай',
+    'Твоя забота о себе вдохновляет других',
+    'Каждый день — новый шанс позаботиться о себе'
+  ];
+
+  var MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  var WEEKDAYS = ['вс','пн','вт','ср','чт','пт','сб'];
+
+  // ---------- helpers ----------
+  function pad(n){ return n<10? '0'+n : ''+n; }
+  function stripTime(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function addDays(d,n){ var r = new Date(d); r.setDate(r.getDate()+n); return r; }
+  function fmtKey(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function fmtHuman(d){ return d.getDate()+' '+MONTHS[d.getMonth()]+', '+WEEKDAYS[d.getDay()]; }
+  function escapeHtml(s){
+    return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  var TODAY = stripTime(new Date());
+
+  function dayIndexForDate(d){ return Math.floor((stripTime(d) - START_DATE)/86400000) + 1; }
+  function dateForIndex(idx){ return addDays(START_DATE, idx-1); }
+  function weekForIndex(idx){ if(idx<=7) return 1; if(idx<=14) return 2; return 3; }
+  function clampIdx(idx){ return Math.min(Math.max(idx,1), PERIOD_DAYS); }
+
+  // ---------- data ----------
+  function loadData(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      var parsed = raw ? JSON.parse(raw) : null;
+      return (parsed && parsed.days) ? parsed : {days:{}};
+    }catch(e){ return {days:{}}; }
+  }
+  function saveData(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA)); }
+
+  var DATA = loadData();
+
+  function blankDay(){
+    return {
+      supplements:{},
+      meals:{
+        plan:{breakfast:'', lunch:'', dinner:''},
+        done:{breakfast:false, lunch:false, dinner:false}
+      },
+      sleep:{hours:null, state:null},
+      coffee:{avoided:null},
+      diary:{text:'', mood:null}
+    };
+  }
+  function getDayByKey(key){
+    if(!DATA.days[key]) DATA.days[key] = blankDay();
+    var d = DATA.days[key];
+    if(!d.meals) d.meals = blankDay().meals;
+    if(!d.sleep) d.sleep = {hours:null, state:null};
+    if(!d.coffee) d.coffee = {avoided:null};
+    if(!d.diary) d.diary = {text:'', mood:null};
+    if(!d.supplements) d.supplements = {};
+    return d;
+  }
+  function getDayByIdx(idx){ return getDayByKey(fmtKey(dateForIndex(idx))); }
+
+  // ---------- calculations ----------
+  function activeSupplements(idx){
+    var w = weekForIndex(idx);
+    return SUPPLEMENTS.filter(function(s){ return s.week<=w; });
+  }
+  function possibleForDay(idx){ return activeSupplements(idx).length + 3 + 1; }
+  function earnedForDay(idx){
+    var key = fmtKey(dateForIndex(idx));
+    var day = DATA.days[key];
+    if(!day) return 0;
+    var earned = 0;
+    activeSupplements(idx).forEach(function(s){
+      if(day.supplements && day.supplements[s.id]) earned++;
+    });
+    ['breakfast','lunch','dinner'].forEach(function(m){
+      if(day.meals && day.meals.done && day.meals.done[m]) earned++;
+    });
+    if(day.sleep && day.sleep.state==='rested') earned++;
+    return earned;
+  }
+  function totalPossible(){
+    var t=0; for(var i=1;i<=PERIOD_DAYS;i++) t += possibleForDay(i); return t;
+  }
+  function totalEarnedAll(){
+    var t=0; for(var i=1;i<=PERIOD_DAYS;i++) t += earnedForDay(i); return t;
+  }
+  function recoveryPercent(){
+    var p = totalPossible();
+    return p ? Math.round(totalEarnedAll()/p*100) : 0;
+  }
+  function coffeeAvoidedCount(){
+    var c=0;
+    for(var i=1;i<=PERIOD_DAYS;i++){
+      var key = fmtKey(dateForIndex(i));
+      var day = DATA.days[key];
+      if(day && day.coffee && day.coffee.avoided===true) c++;
+    }
+    return c;
+  }
+  function coffeeBonusStars(){ return Math.floor(coffeeAvoidedCount()/7)*50; }
+  function dayBonusStars(){
+    var t=0;
+    for(var i=1;i<=PERIOD_DAYS;i++){
+      var poss = possibleForDay(i), earn = earnedForDay(i);
+      if(poss>0 && (earn/poss) >= 0.9) t += 10;
+    }
+    return t;
+  }
+  function bankTotal(){ return totalEarnedAll() + dayBonusStars() + coffeeBonusStars(); }
+  function avgSleepHours(){
+    var sum=0, count=0;
+    for(var i=1;i<=PERIOD_DAYS;i++){
+      var key = fmtKey(dateForIndex(i));
+      var day = DATA.days[key];
+      if(day && day.sleep && typeof day.sleep.hours==='number' && !isNaN(day.sleep.hours)){
+        sum += day.sleep.hours; count++;
+      }
+    }
+    return count ? (sum/count) : 0;
+  }
+  function moodMode(){
+    var order = ['kissel','normal','good','energetic'];
+    var counts = {kissel:0,normal:0,good:0,energetic:0};
+    for(var i=1;i<=PERIOD_DAYS;i++){
+      var key = fmtKey(dateForIndex(i));
+      var day = DATA.days[key];
+      if(day && day.diary && day.diary.mood) counts[day.diary.mood]++;
+    }
+    var best=null, bestCount=0;
+    order.forEach(function(k){ if(counts[k]>bestCount){ best=k; bestCount=counts[k]; } });
+    return bestCount>0 ? best : null;
+  }
+  function moodLabel(id){
+    var m = MOODS.filter(function(x){return x.id===id;})[0];
+    return m ? (m.em+' '+m.lb) : '—';
+  }
+  function todaysQuote(){
+    var epochDay = Math.floor(TODAY.getTime()/86400000);
+    var idx = ((epochDay % QUOTES.length) + QUOTES.length) % QUOTES.length;
+    return QUOTES[idx];
+  }
+
+  // ---------- state ----------
+  var todayIdxClamped = clampIdx(dayIndexForDate(TODAY));
+  var selectedProtocolIdx = todayIdxClamped;
+  var selectedDiaryIdx = todayIdxClamped;
+
+  // ---------- actions (global) ----------
+  window.showTab = function(name){
+    ['home','protocol','bank','diary'].forEach(function(n){
+      document.getElementById('screen-'+n).classList.toggle('hidden', n!==name);
+    });
+    document.querySelectorAll('.tabbar button').forEach(function(b){
+      b.classList.toggle('active', b.dataset.tab===name);
+    });
+  };
+
+  window.changeProtocolDay = function(delta){
+    selectedProtocolIdx = clampIdx(selectedProtocolIdx+delta);
+    renderProtocol();
+  };
+  window.changeDiaryDay = function(delta){
+    selectedDiaryIdx = clampIdx(selectedDiaryIdx+delta);
+    renderDiary();
+  };
+
+  window.toggleSupplement = function(idx, id, checked){
+    var day = getDayByIdx(idx);
+    day.supplements[id] = checked;
+    saveData(); renderAll();
+  };
+  window.toggleMealDone = function(idx, meal, checked){
+    var day = getDayByIdx(idx);
+    day.meals.done[meal] = checked;
+    saveData(); renderAll();
+  };
+  window.updateMealPlan = function(idx, meal, value){
+    var day = getDayByIdx(idx);
+    day.meals.plan[meal] = value;
+    saveData();
+  };
+  window.updateSleepHours = function(idx, value){
+    var day = getDayByIdx(idx);
+    var v = parseFloat(value.replace(',','.'));
+    day.sleep.hours = isNaN(v) ? null : v;
+    saveData(); renderHome(); renderBank();
+  };
+  window.setSleepState = function(idx, state){
+    var day = getDayByIdx(idx);
+    day.sleep.state = (day.sleep.state===state) ? null : state;
+    saveData(); renderAll();
+  };
+  window.toggleCoffee = function(idx, checked){
+    var day = getDayByIdx(idx);
+    day.coffee.avoided = checked;
+    saveData(); renderAll();
+  };
+  window.updateDiaryText = function(idx, value){
+    var day = getDayByIdx(idx);
+    day.diary.text = value;
+    saveData();
+  };
+  window.setMood = function(idx, mood){
+    var day = getDayByIdx(idx);
+    day.diary.mood = (day.diary.mood===mood) ? null : mood;
+    saveData(); renderAll();
+  };
+
+  // ---------- render ----------
+  function renderHome(){
+    document.getElementById('greet-title').textContent = 'Привет, Альфира! 🐹';
+    document.getElementById('greet-date').textContent = fmtHuman(TODAY);
+
+    var pct = recoveryPercent();
+    var ring = document.getElementById('home-ring');
+    ring.style.background = 'conic-gradient(#8b7cf6 '+pct+'%, #ece8fb '+pct+'% 100%)';
+    document.getElementById('home-pct').textContent = pct+'%';
+
+    var idx = todayIdxClamped;
+    var poss = possibleForDay(idx), earn = earnedForDay(idx);
+    var todayPct = poss ? Math.round(earn/poss*100) : 0;
+    document.getElementById('home-today-pct').textContent = todayPct+'%';
+
+    var avg = avgSleepHours();
+    document.getElementById('home-sleep-avg').textContent = (avg? avg.toFixed(1) : '0') + ' ч';
+
+    document.getElementById('home-quote').textContent = todaysQuote();
+  }
+
+  function supplementsHtml(idx, day){
+    return activeSupplements(idx).map(function(s){
+      var checked = !!day.supplements[s.id];
+      return '<label class="check-row">'
+        + '<input type="checkbox" '+(checked?'checked':'')+' onchange="toggleSupplement('+idx+',\''+s.id+'\',this.checked)">'
+        + '<span class="star cat-supp '+(checked?'active':'')+'">'+(checked?'★':'☆')+'</span>'
+        + '<span class="txt"><span class="time">'+escapeHtml(s.time)+'</span><span class="label">'+escapeHtml(s.label)+'</span></span>'
+        + '</label>';
+    }).join('');
+  }
+
+  function mealsHtml(idx, day){
+    var labels = {breakfast:'Завтрак', lunch:'Обед', dinner:'Ужин'};
+    return ['breakfast','lunch','dinner'].map(function(m){
+      var checked = !!day.meals.done[m];
+      var plan = day.meals.plan[m] || '';
+      return '<div class="meal-row">'
+        + '<div class="meal-top">'
+        + '<span class="star cat-meal '+(checked?'active':'')+'" onclick="toggleMealDone('+idx+',\''+m+'\','+(!checked)+')">'+(checked?'★':'☆')+'</span>'
+        + '<span class="m-label">'+labels[m]+'</span>'
+        + '</div>'
+        + '<input type="text" placeholder="План на приём пищи..." value="'+escapeHtml(plan)+'" onchange="updateMealPlan('+idx+',\''+m+'\',this.value)">'
+        + '</div>';
+    }).join('');
+  }
+
+  function sleepHtml(idx, day){
+    var hours = (day.sleep.hours===null || day.sleep.hours===undefined) ? '' : day.sleep.hours;
+    var state = day.sleep.state;
+    return '<div class="sleep-row">'
+      + '<input type="number" step="0.5" min="0" max="14" placeholder="ч" value="'+hours+'" onchange="updateSleepHours('+idx+',this.value)">'
+      + '<button class="toggle-btn '+(state==='rested'?'on':'')+'" onclick="setSleepState('+idx+',\'rested\')">Выспалась</button>'
+      + '<button class="toggle-btn '+(state==='sleepy'?'on':'')+'" onclick="setSleepState('+idx+',\'sleepy\')">Сонная</button>'
+      + '</div>';
+  }
+
+  function coffeeHtml(idx, day){
+    var checked = day.coffee.avoided===true;
+    var count = coffeeAvoidedCount();
+    var toNext = 7 - (count % 7);
+    if(toNext===7) toNext=0;
+    return '<label class="check-row">'
+      + '<input type="checkbox" '+(checked?'checked':'')+' onchange="toggleCoffee('+idx+',this.checked)">'
+      + '<span class="star cat-coffee '+(checked?'active':'')+'">'+(checked?'★':'☆')+'</span>'
+      + '<span class="txt"><span class="label">Без кофе сегодня</span></span>'
+      + '</label>'
+      + '<div class="coffee-tally">Накоплено галочек: '+count+' · до следующей награды (+50⭐): '+((7 - (count%7))%7===0?7:(7-(count%7)))+'</div>';
+  }
+
+  function renderProtocol(){
+    var idx = selectedProtocolIdx;
+    var dateObj = dateForIndex(idx);
+    var key = fmtKey(dateObj);
+    var day = getDayByKey(key);
+
+    document.getElementById('proto-day-label').textContent = fmtHuman(dateObj);
+    document.getElementById('proto-week-label').textContent = 'Неделя '+weekForIndex(idx)+' · день '+idx+'/'+PERIOD_DAYS;
+
+    var poss = possibleForDay(idx), earn = earnedForDay(idx);
+    var pct = poss ? Math.round(earn/poss*100) : 0;
+    document.getElementById('proto-bar').style.width = pct+'%';
+    document.getElementById('proto-pct').textContent = pct+'%';
+
+    var msg = document.getElementById('proto-msg');
+    if(pct>=90){
+      msg.innerHTML = '<div class="msg-box praise">Отлично! 90%+ выполнено — держи ещё +10 ⭐ в копилку!</div>';
+    } else {
+      msg.innerHTML = '<div class="msg-box motivate">Протокол помогает вернуть энергию для твоих целей и укрепить иммунку — болеть некогда! Продолжай, всё считается.</div>';
+    }
+
+    document.getElementById('proto-supplements').innerHTML = supplementsHtml(idx, day);
+    document.getElementById('proto-meals').innerHTML = mealsHtml(idx, day);
+    document.getElementById('proto-sleep').innerHTML = sleepHtml(idx, day);
+    document.getElementById('proto-coffee').innerHTML = coffeeHtml(idx, day);
+  }
+
+  function renderBank(){
+    document.getElementById('bank-total-num').textContent = bankTotal();
+    document.getElementById('bank-protocol').textContent = totalEarnedAll();
+    document.getElementById('bank-daybonus').textContent = dayBonusStars();
+    document.getElementById('bank-coffee').textContent = coffeeBonusStars();
+    var count = coffeeAvoidedCount();
+    var rem = 7 - (count % 7); if(rem===7) rem=0;
+    document.getElementById('bank-coffee-tally').textContent = (count%7)+'/7 галочек до следующей награды';
+  }
+
+  function renderDiary(){
+    var idx = selectedDiaryIdx;
+    var dateObj = dateForIndex(idx);
+    var key = fmtKey(dateObj);
+    var day = getDayByKey(key);
+
+    document.getElementById('diary-day-label').textContent = fmtHuman(dateObj);
+    document.getElementById('diary-week-label').textContent = 'День '+idx+'/'+PERIOD_DAYS;
+
+    var ta = document.getElementById('diary-text');
+    ta.value = day.diary.text || '';
+    ta.oninput = function(){ window.updateDiaryText(idx, ta.value); };
+
+    document.getElementById('diary-moods').innerHTML = MOODS.map(function(m){
+      var on = day.diary.mood===m.id;
+      return '<div class="mood-btn '+(on?'on':'')+'" onclick="setMood('+idx+',\''+m.id+'\')">'
+        + '<span class="em">'+m.em+'</span><span class="lb">'+m.lb+'</span></div>';
+    }).join('');
+
+    var mode = moodMode();
+    document.getElementById('diary-mode').textContent = mode ? moodLabel(mode) : 'Пока недостаточно записей';
+
+    var histItems = [];
+    for(var i=PERIOD_DAYS;i>=1;i--){
+      var k = fmtKey(dateForIndex(i));
+      var d = DATA.days[k];
+      if(d && d.diary && (d.diary.text || d.diary.mood)){
+        histItems.push(
+          '<div class="history-item">'
+          + '<div class="hd"><span>'+fmtHuman(dateForIndex(i))+'</span><span>'+(d.diary.mood?moodLabel(d.diary.mood):'')+'</span></div>'
+          + '<div class="body">'+escapeHtml(d.diary.text||'')+'</div>'
+          + '</div>'
+        );
+      }
+    }
+    document.getElementById('diary-history').innerHTML = histItems.length ? histItems.join('') : '<div style="font-size:12px;color:var(--muted);">Записей пока нет</div>';
+  }
+
+  function renderAll(){
+    renderHome();
+    renderProtocol();
+    renderBank();
+    renderDiary();
+  }
+
+  renderAll();
+  window.showTab('home');
+})();
+</script>
+</body>
+</html>
